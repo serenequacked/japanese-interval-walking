@@ -1,23 +1,23 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function HomeScreen() {
   const intervals = Array(5)
     .fill(null)
     .flatMap(() => [
-      { type: 'Slow Walking', duration: 5 },
-      { type: 'Fast Walking', duration: 5 },
+      { type: 'Slow Walking', duration: 1 },
+      { type: 'Fast Walking', duration: 1 },
     ]);
 
   const [started, setStarted] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(intervals[0].duration);
   const [completed, setCompleted] = useState(false);
-
   const [streak, setStreak] = useState(0);
   const [completedToday, setCompletedToday] = useState(false);
+
 
   // Timer effect
   useEffect(() => {
@@ -35,23 +35,6 @@ export default function HomeScreen() {
 
     return () => clearInterval(timer);
   }, [started, currentIndex, completed]);
-
-  useEffect(() => {
-    const loadProgress = async () => {
-      const lastDate = await AsyncStorage.getItem('lastCompletedDate');
-      const savedStreak = await AsyncStorage.getItem('streak');
-
-      if (savedStreak) {
-        setStreak(parseInt(savedStreak, 10));
-      }
-
-      if (lastDate === todayKey()) {
-        setCompletedToday(true);
-      }
-    };
-
-    loadProgress();
-  }, []);
 
   const advanceInterval = async () => {
     if (currentIndex + 1 >= intervals.length) {
@@ -72,8 +55,27 @@ export default function HomeScreen() {
       return;
     }
 
-  setCurrentIndex((prev) => prev + 1);
-};
+    setCurrentIndex((prev) => prev + 1);
+  };
+
+
+  useEffect(() => {
+    const loadProgress = async () => {
+      const lastDate = await AsyncStorage.getItem('lastCompletedDate');
+      const savedStreak = await AsyncStorage.getItem('streak');
+
+      if (savedStreak) {
+        setStreak(parseInt(savedStreak, 10));
+      }
+
+      if (lastDate === todayKey()) {
+        setCompletedToday(true);
+      }
+    };
+
+    loadProgress();
+  }, []);
+
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -108,6 +110,16 @@ export default function HomeScreen() {
           >
             <Text style={styles.buttonText}>Start Walking</Text>
           </Pressable>
+
+          <Text style={styles.subtitle}>
+            🔥 {streak}-day streak
+          </Text>
+
+          {completedToday && (
+            <Text style={styles.subtitle}>
+              Completed today ✅
+            </Text>
+          )}
         </>
       ) : (
         <>
