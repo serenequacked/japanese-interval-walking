@@ -1,98 +1,176 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const intervals = Array(5)
+    .fill(null)
+    .flatMap(() => [
+      { type: 'Slow Walking', duration: 5 },
+      { type: 'Fast Walking', duration: 5 },
+    ]);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const [started, setStarted] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(intervals[0].duration);
+  const [completed, setCompleted] = useState(false);
+
+  const [streak, setStreak] = useState(0);
+  const [completedToday, setCompletedToday] = useState(false);
+
+  // Timer effect
+  useEffect(() => {
+    if (!started || completed) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev === 1) {
+          advanceInterval();
+          return intervals[currentIndex + 1]?.duration ?? 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [started, currentIndex, completed]);
+
+  useEffect(() => {
+    const loadProgress = async () => {
+      const lastDate = await AsyncStorage.getItem('lastCompletedDate');
+      const savedStreak = await AsyncStorage.getItem('streak');
+
+      if (savedStreak) {
+        setStreak(parseInt(savedStreak, 10));
+      }
+
+      if (lastDate === todayKey()) {
+        setCompletedToday(true);
+      }
+    };
+
+    loadProgress();
+  }, []);
+
+  const advanceInterval = async () => {
+    if (currentIndex + 1 >= intervals.length) {
+      const lastDate = await AsyncStorage.getItem('lastCompletedDate');
+
+      let newStreak = 1;
+
+      if (lastDate === yesterdayKey()) {
+        newStreak = streak + 1;
+      }
+
+      await AsyncStorage.setItem('lastCompletedDate', todayKey());
+      await AsyncStorage.setItem('streak', newStreak.toString());
+
+      setStreak(newStreak);
+      setCompletedToday(true);
+      setCompleted(true);
+      return;
+    }
+
+  setCurrentIndex((prev) => prev + 1);
+};
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  if (completed) {
+    return (
+      <View style={styles.container}>
+        <StatusBar style="dark" />
+        <Text style={styles.title}>Workout Complete 🎉</Text>
+        <Text style={styles.subtitle}>See you tomorrow</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <StatusBar style="dark" />
+
+      {!started ? (
+        <>
+          <Text style={styles.title}>Japanese Interval Walking</Text>
+          <Text style={styles.subtitle}>
+            3 min slow • 3 min fast • 5 sets
+          </Text>
+
+          <Pressable
+            style={styles.button}
+            onPress={() => setStarted(true)}
+          >
+            <Text style={styles.buttonText}>Start Walking</Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Text style={styles.subtitle}>
+            Set {Math.floor(currentIndex / 2) + 1} of 5
+          </Text>
+
+          <Text style={styles.title}>
+            {intervals[currentIndex].type}
+          </Text>
+
+          <Text style={styles.timer}>
+            {formatTime(timeLeft)}
+          </Text>
+        </>
+      )}
+    </View>
   );
 }
 
+const todayKey = () => {
+  const d = new Date();
+  return d.toISOString().split('T')[0]; // YYYY-MM-DD
+};
+
+const yesterdayKey = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().split('T')[0];
+};
+
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  timer: {
+    fontSize: 48,
+    fontWeight: '700',
+    marginTop: 16,
+  },
+  button: {
+    marginTop: 24,
+    backgroundColor: '#000',
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 8,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#ffffff', // 👈 force white
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: {
+    fontSize: 24,
+    fontWeight: '600',
+    marginBottom: 12,
+    color: '#000000', // 👈 force black
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  subtitle: {
+    fontSize: 16,
+    color: '#333333',
   },
 });
