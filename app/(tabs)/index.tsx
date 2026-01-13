@@ -14,8 +14,8 @@ export default function HomeScreen() {
   const intervals = Array(5)
     .fill(null)
     .flatMap(() => [
-      { type: 'Slow Walking', duration: 2 },
-      { type: 'Fast Walking', duration: 2 },
+      { type: 'Slow Walking', duration: 180 },
+      { type: 'Fast Walking', duration: 180 },
     ]);
 
   const [started, setStarted] = useState(false);
