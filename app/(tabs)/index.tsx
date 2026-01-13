@@ -3,6 +3,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const COLORS = {
+  fast: '#2E7D32',    // deep green
+  slow: '#F57C00',    // strong orange
+  white: '#FFFFFF',
+};
+
+
 export default function HomeScreen() {
   const resetWorkout = () => {
     setStarted(false);
@@ -25,6 +32,14 @@ export default function HomeScreen() {
   const [streak, setStreak] = useState(0);
   const [completedToday, setCompletedToday] = useState(false);
 
+  const currentInterval = intervals[currentIndex];
+  const isFast = currentInterval?.type === 'Fast Walking';
+
+  const backgroundColor = !started || completed
+  ? COLORS.white
+  : isFast
+    ? COLORS.fast
+    : COLORS.slow;
 
   // Timer effect
   useEffect(() => {
@@ -92,7 +107,7 @@ export default function HomeScreen() {
 
   if (completed) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor }]}>
         <StatusBar style="dark" />
 
         <Text style={styles.title}>Workout Complete 🎉</Text>
@@ -106,7 +121,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor }]}>
       <StatusBar style="dark" />
 
       {!started ? (
