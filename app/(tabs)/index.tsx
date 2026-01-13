@@ -14,8 +14,8 @@ export default function HomeScreen() {
   const intervals = Array(5)
     .fill(null)
     .flatMap(() => [
-      { type: 'Slow Walking', duration: 180 },
-      { type: 'Fast Walking', duration: 180 },
+      { type: 'Slow Walking', duration: 2 },
+      { type: 'Fast Walking', duration: 2 },
     ]);
 
   const [started, setStarted] = useState(false);
@@ -165,21 +165,21 @@ const yesterdayKey = () => {
 
 const styles = StyleSheet.create({
   timer: {
-    fontSize: 48,
-    fontWeight: '700',
-    marginTop: 16,
+    fontSize: 72,        // was ~48
+    fontWeight: '800',
+    marginTop: 24,
   },
   button: {
-    marginTop: 24,
+    marginTop: 32,
     backgroundColor: '#000',
-    paddingVertical: 14,
-    paddingHorizontal: 32,
-    borderRadius: 8,
+    paddingVertical: 20,   // bigger tap area
+    paddingHorizontal: 40,
+    borderRadius: 12,
   },
   buttonText: {
     color: '#fff',
-    fontSize: 24,
-    fontWeight: '600',
+    fontSize: 22,        // was ~16
+    fontWeight: '700',
   },
   container: {
     flex: 1,
@@ -188,13 +188,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: 24,
-    fontWeight: '600',
-    marginBottom: 12,
-    color: '#000000', // 👈 force black
+    fontSize: 36,        // was ~24
+    fontWeight: '700',
+    marginBottom: 16,
+    color: '#000000',
   },
   subtitle: {
-    fontSize: 24,
+    fontSize: 20,        // was ~16
     color: '#333333',
+    textAlign: 'center',
   },
 });
