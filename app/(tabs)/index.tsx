@@ -4,6 +4,13 @@ import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function HomeScreen() {
+  const resetWorkout = () => {
+    setStarted(false);
+    setCompleted(false);
+    setCurrentIndex(0);
+    setTimeLeft(intervals[0].duration);
+  };
+
   const intervals = Array(5)
     .fill(null)
     .flatMap(() => [
@@ -87,8 +94,13 @@ export default function HomeScreen() {
     return (
       <View style={styles.container}>
         <StatusBar style="dark" />
+
         <Text style={styles.title}>Workout Complete 🎉</Text>
         <Text style={styles.subtitle}>See you tomorrow</Text>
+
+        <Pressable style={styles.button} onPress={resetWorkout}>
+          <Text style={styles.buttonText}>Back to Home</Text>
+        </Pressable>
       </View>
     );
   }
@@ -166,7 +178,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 24,
     fontWeight: '600',
   },
   container: {
@@ -182,7 +194,7 @@ const styles = StyleSheet.create({
     color: '#000000', // 👈 force black
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 24,
     color: '#333333',
   },
 });
